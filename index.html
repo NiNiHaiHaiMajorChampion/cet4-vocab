@@ -684,7 +684,9 @@ body {
     else synth.onvoiceschanged = pickVoice;
   }
 
-  function speak(text) {
+  let currentAudio = null;
+
+  function speakTTS(text) {
     if (!synth || !text) return;
     try {
       synth.cancel();
@@ -696,6 +698,31 @@ body {
       synth.speak(u);
     } catch (e) {
       /* 没有语音引擎就安静地跳过 */
+    }
+  }
+
+  // 优先用有道词典的真人发音（各设备一致），失败再退回系统语音合成
+  function speak(text) {
+    if (!text) return;
+    if (currentAudio) {
+      try { currentAudio.pause(); } catch (e) { /* ignore */ }
+      currentAudio = null;
+    }
+    if (synth) {
+      try { synth.cancel(); } catch (e) { /* ignore */ }
+    }
+    try {
+      const audio = new Audio(
+        'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(text) + '&type=2'
+      );
+      currentAudio = audio;
+      audio.addEventListener('error', () => { currentAudio = null; speakTTS(text); });
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => { currentAudio = null; speakTTS(text); });
+      }
+    } catch (e) {
+      speakTTS(text);
     }
   }
 
