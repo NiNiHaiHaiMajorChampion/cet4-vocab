@@ -197,11 +197,24 @@ body {
 @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* ---------- 学习卡 ---------- */
+#view-study.active {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - 300px);
+  min-height: calc(100dvh - 300px);
+}
+.hero.home .word { font-size: clamp(34px, 9vw, 48px); }
+.hero.home .meanings { margin: 14px 0 6px; gap: 5px; }
+.hero.home .mean { font-size: 18px; }
+.hero.home .example { font-size: 15.5px; margin-top: 16px; }
+.hero.home .actions { margin-top: 24px; }
+
 .hero {
   background: var(--card);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 22px 22px 20px;
+  padding: 26px 24px 24px;
   text-align: center;
   margin-bottom: 14px;
 }
@@ -211,16 +224,16 @@ body {
 
 .word {
   margin: 2px 0 2px;
-  font-size: 32px;
+  font-size: 38px;
   line-height: 1.15;
   font-weight: 750;
   letter-spacing: -.4px;
   word-break: break-word;
 }
-.phon { margin: 0 0 8px; color: var(--muted); font-size: 13.5px; }
+.phon { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
 
 .meanings { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 4px; }
-.mean { font-size: 15px; color: var(--ink-soft); }
+.mean { font-size: 16.5px; color: var(--ink-soft); line-height: 1.6; }
 .pos {
   display: inline-block;
   font-size: 11px;
@@ -238,7 +251,8 @@ body {
   border-radius: 12px;
   background: var(--bg);
   text-align: left;
-  font-size: 13px;
+  font-size: 14.5px;
+  line-height: 1.55;
   color: var(--ink-soft);
   transition: filter .18s ease, opacity .18s ease;
 }
@@ -257,16 +271,17 @@ body {
 .plan b { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
 
 .actions { display: flex; gap: 10px; }
+.hero .actions { margin-top: 16px; }
 
 .btn {
   flex: 1;
-  height: 46px;
+  height: 52px;
   border: 1px solid transparent;
   border-radius: 13px;
   background: var(--bg);
   color: var(--ink);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
   transition: transform .12s ease, opacity .12s ease;
 }
@@ -295,18 +310,18 @@ body {
 .hintline { margin: 12px 0 0; font-size: 11.5px; color: var(--muted); }
 
 /* ---------- 统计块 ---------- */
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tiles { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .tile {
   background: var(--card);
   border-radius: 16px;
   box-shadow: var(--shadow);
-  padding: 14px 16px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.tile-label { font-size: 11.5px; color: var(--muted); }
-.tile b { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile-label { font-size: 12.5px; color: var(--muted); }
+.tile b { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* ---------- 词表 ---------- */
 .list-meta {
@@ -465,6 +480,41 @@ body {
 .colloc ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-soft); }
 .colloc li { margin: 2px 0; }
 
+/* ---------- 词库范围 ---------- */
+.chips { display: flex; gap: 8px; margin: 0 0 12px; }
+.chip {
+  flex: 1;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.chip.active { background: var(--navy); border-color: var(--navy); color: var(--card); font-weight: 600; }
+
+.star-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+.star-btn.on { color: #d99b00; border-color: #d99b00; }
+
+.badge-wrong { font-size: 10px; color: var(--red); background: var(--red-soft); border-radius: 5px; padding: 1px 5px; margin-right: 4px; }
+.badge-star { font-size: 10px; color: #9a6f00; background: #fdf3d8; border-radius: 5px; padding: 1px 5px; margin-right: 4px; }
+
 /* ---------- 选择题 ---------- */
 .hero-quiz { padding-top: 16px; }
 
@@ -537,18 +587,20 @@ body {
 
   <main class="views">
     <section class="view active" id="view-study">
+      <div class="chips" id="quizChips"></div>
       <div id="card"></div>
       <div class="tiles">
-        <div class="tile"><span class="tile-label">连续打卡</span><b id="streak">0 天</b></div>
         <div class="tile"><span class="tile-label">已掌握</span><b id="masteredCount">0 词</b></div>
       </div>
     </section>
 
     <section class="view" id="view-browse">
+      <div class="chips" id="browseChips"></div>
       <div id="browseBox"></div>
     </section>
 
     <section class="view" id="view-list">
+      <div class="chips" id="listChips"></div>
       <div class="search-wrap">
         <span class="search-ico">⌕</span>
         <input id="search" type="search" placeholder="搜索单词或中文释义…" autocomplete="off">
@@ -647,12 +699,37 @@ body {
   let meta = loadJSON(META_KEY, { streak: 0, last: '', count: 0, countDate: '' });
   if (!meta || typeof meta !== 'object') meta = { streak: 0, last: '', count: 0, countDate: '' };
 
+  const WRONG_KEY = 'cet4-wrong-v1';
+  const STAR_KEY = 'cet4-star-v1';
+  const LAST_KEY = 'cet4-last-browse-v1';
+  let wrongSet = new Set(loadJSON(WRONG_KEY, []));
+  let starSet = new Set(loadJSON(STAR_KEY, []));
+
+  function saveWrong() { saveJSON(WRONG_KEY, Array.from(wrongSet)); }
+  function saveStar() { saveJSON(STAR_KEY, Array.from(starSet)); }
+  function markWrong(w, isWrong) {
+    if (!w) return;
+    if (isWrong) wrongSet.add(w.id);
+    else wrongSet.delete(w.id);
+    saveWrong();
+    renderChips();
+  }
+  function toggleStar(id) {
+    if (starSet.has(id)) starSet.delete(id);
+    else starSet.add(id);
+    saveStar();
+    renderChips();
+  }
+
   const state = {
     view: 'study',
     queue: [],
     pos: 0,
     answers: {},
     studyMode: 'home',
+    quizMode: 'all',
+    browseFilter: 'all',
+    listFilter: 'all',
     browsePos: 0,
     search: '',
     study: { answered: false, choice: -1, options: [], timer: null },
@@ -666,6 +743,48 @@ body {
   }
 
   const BROWSE = CORE.slice().sort((a, b) => a.word.localeCompare(b.word));
+
+  function browseList() {
+    return state.browseFilter === 'star' ? BROWSE.filter((w) => starSet.has(w.id)) : BROWSE;
+  }
+
+  function renderChips() {
+    const mk = (label, active, fn) => {
+      const b = el('button', 'chip' + (active ? ' active' : ''), label);
+      b.type = 'button';
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const qh = $('#quizChips');
+    if (qh) {
+      qh.replaceChildren();
+      qh.append(mk(`全部闯关 ${CORE.length}`, state.quizMode === 'all', () => buildQueue('all')));
+      qh.append(mk(`错词闯关 ${wrongSet.size}`, state.quizMode === 'wrong', () => buildQueue('wrong')));
+    }
+    const lh = $('#listChips');
+    if (lh) {
+      lh.replaceChildren();
+      lh.append(mk(`全部 ${BROWSE.length}`, state.listFilter === 'all', () => {
+        state.listFilter = 'all'; renderChips(); renderList();
+      }));
+      lh.append(mk(`错词 ${wrongSet.size}`, state.listFilter === 'wrong', () => {
+        state.listFilter = 'wrong'; renderChips(); renderList();
+      }));
+      lh.append(mk(`生词 ${starSet.size}`, state.listFilter === 'star', () => {
+        state.listFilter = 'star'; renderChips(); renderList();
+      }));
+    }
+    const bh = $('#browseChips');
+    if (bh) {
+      bh.replaceChildren();
+      bh.append(mk(`全部 ${BROWSE.length}`, state.browseFilter === 'all', () => {
+        state.browseFilter = 'all'; state.browsePos = 0; renderBrowse();
+      }));
+      bh.append(mk(`生词本 ${starSet.size}`, state.browseFilter === 'star', () => {
+        state.browseFilter = 'star'; state.browsePos = 0; renderBrowse();
+      }));
+    }
+  }
 
   /* ------------------------------------------------ 发音 */
   const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
@@ -827,7 +946,6 @@ body {
     const mainN = list.filter((w) => w.group === 'main').length;
     const devN = list.filter((w) => w.derived).length;
     $('#sub').textContent = `${mainN} 主词 · ${devN} 派生 · 今日待复习 ${due}`;
-    $('#streak').textContent = `${meta.streak || 0} 天`;
     $('#masteredCount').textContent = `${list.filter(mastered).length} 词`;
   }
 
@@ -878,19 +996,18 @@ body {
     state.study = { answered: false, choice: -1, options: buildOptions(w), timer: null };
   }
 
-  function buildQueue() {
-    const due = CORE.filter(isDue);
-    due.sort((a, b) => {
-      const da = progress[a.id] && progress[a.id].due ? progress[a.id].due : '0000-00-00';
-      const db = progress[b.id] && progress[b.id].due ? progress[b.id].due : '0000-00-00';
-      if (da !== db) return da < db ? -1 : 1;
-      return a.word.localeCompare(b.word);
-    });
-    state.queue = due;
+  function buildQueue(mode) {
+    state.quizMode = mode === 'wrong' ? 'wrong' : 'all';
+    let list = state.quizMode === 'wrong'
+      ? CORE.filter((w) => wrongSet.has(w.id))
+      : CORE.filter(isDue);
+    list = shuffle(list.slice());
+    state.queue = list;
     state.pos = 0;
     state.answers = {};
     state.studyMode = 'home';
-    if (due.length) startWord();
+    if (list.length) startWord();
+    renderChips();
     renderStudy();
   }
 
@@ -922,8 +1039,14 @@ body {
       return;
     }
     if (!state.queue.length) {
+      const isWrong = state.quizMode === 'wrong';
       host.append(
-        emptyCard('☕', '今天没有待复习的词', '按记忆曲线，明天会自动排进来。', [])
+        emptyCard(
+          isWrong ? '🎯' : '☕',
+          isWrong ? '错词本是空的' : '今天没有待复习的词',
+          isWrong ? '闯关时做错的词会自动收进来。' : '按记忆曲线，明天会自动排进来。',
+          isWrong ? [{ label: '回到全部闯关', primary: true, onClick: () => buildQueue('all') }] : []
+        )
       );
       return;
     }
@@ -983,21 +1106,11 @@ body {
       card.append(ex);
     }
 
-    const plan = el('div', 'plan-block');
-    plan.append(el('span', 'plan-label', '今日计划'));
-    const nums = el('div', 'plan-nums');
-    nums.append(el('b', null, String(todayCount())), el('span', null, ` / ${DAILY_GOAL}`));
-    plan.append(nums);
-    card.append(plan);
-
     const actions = el('div', 'actions');
     const start = el('button', 'btn primary', '学习');
     start.type = 'button';
     start.addEventListener('click', () => { state.studyMode = 'quiz'; renderStudy(); });
-    const review = el('button', 'btn ghost', '暂无复习');
-    review.type = 'button';
-    review.disabled = true;
-    actions.append(start, review);
+    actions.append(start);
     card.append(actions);
 
     host.append(card);
@@ -1084,6 +1197,7 @@ body {
     s.choice = i;
     gradeWord(w.id, ok ? 2 : 0);
     touchMeta();
+    markWrong(w, !ok);
     saveAnswer(i);
     speak(w.word);
     renderStudy();
@@ -1099,6 +1213,7 @@ body {
     s.choice = -1;
     gradeWord(w.id, 0);
     touchMeta();
+    markWrong(w, true);
     saveAnswer(-1);
     renderStudy();
     updateStats();
@@ -1127,6 +1242,7 @@ body {
       if (w) {
         gradeWord(w.id, 0);
         touchMeta();
+        markWrong(w, true);
         saveAnswer(-1);
       }
     }
@@ -1144,19 +1260,30 @@ body {
   function renderBrowse() {
     const host = $('#browseBox');
     host.replaceChildren();
-    if (!BROWSE.length) {
-      host.append(emptyCard('📥', '词库还是空的', '先去 inbox.txt 写几个词。', []));
+    const list = browseList();
+
+    if (!list.length) {
+      const starred = state.browseFilter === 'star';
+      host.append(emptyCard(
+        starred ? '⭐' : '📥',
+        starred ? '生词本是空的' : '词库是空的',
+        starred ? '在单词卡上点 ☆ 收藏，收藏的词会自动进这里。' : '先去 inbox.txt 写几个词。',
+        starred ? [{ label: '看全部单词', primary: true, onClick: () => { state.browseFilter = 'all'; state.browsePos = 0; renderBrowse(); } }] : []
+      ));
       return;
     }
-    if (state.browsePos >= BROWSE.length) state.browsePos = 0;
-    const w = BROWSE[state.browsePos];
+
+    if (state.browsePos >= list.length) state.browsePos = 0;
+    const w = list[state.browsePos];
+    if (state.browseFilter === 'all') saveJSON(LAST_KEY, w.id);
+
     const card = el('article', 'hero browse');
 
     const top = el('div', 'quiz-top');
-    top.append(el('span', 'qcount', `${state.browsePos + 1} / ${BROWSE.length}`));
+    top.append(el('span', 'qcount', `${state.browsePos + 1} / ${list.length}`));
     const bar = el('div', 'bar');
     const fill = el('i');
-    fill.style.width = `${Math.round(((state.browsePos + 1) / BROWSE.length) * 100)}%`;
+    fill.style.width = `${Math.round(((state.browsePos + 1) / list.length) * 100)}%`;
     bar.append(fill);
     top.append(bar);
     card.append(top);
@@ -1164,6 +1291,16 @@ body {
     const row = el('div', 'word-row');
     row.append(el('h2', 'word', w.word));
     row.append(speakerButton(w));
+    const star = el('button', 'star-btn' + (starSet.has(w.id) ? ' on' : ''), starSet.has(w.id) ? '★' : '☆');
+    star.type = 'button';
+    star.title = starSet.has(w.id) ? '取消标记' : '标记为生词';
+    star.setAttribute('aria-label', '标记为生词');
+    star.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleStar(w.id);
+      renderBrowse();
+    });
+    row.append(star);
     card.append(row);
 
     const phonRow = el('div', 'phon-row');
@@ -1205,14 +1342,15 @@ body {
     });
     const next = el('button', 'btn primary', '下一个');
     next.type = 'button';
-    next.disabled = state.browsePos + 1 >= BROWSE.length;
+    next.disabled = state.browsePos + 1 >= list.length;
     next.addEventListener('click', () => {
-      if (state.browsePos + 1 < BROWSE.length) { state.browsePos += 1; renderBrowse(); }
+      if (state.browsePos + 1 < list.length) { state.browsePos += 1; renderBrowse(); }
     });
     nav.append(prev, next);
     card.append(nav);
 
     host.append(card);
+    renderChips();
   }
 
   /* ------------------------------------------------ 词表 */
@@ -1220,7 +1358,9 @@ body {
     const host = $('#listBody');
     host.replaceChildren();
     const q = state.search.trim().toLowerCase();
-    const list = pool();
+    let list = pool();
+    if (state.listFilter === 'wrong') list = list.filter((w) => wrongSet.has(w.id));
+    if (state.listFilter === 'star') list = list.filter((w) => starSet.has(w.id));
     const rows = list.filter((w) => {
       if (!q) return true;
       const hay = [w.word, w.phonetic, w.note, meaningText(w), w.collocations.join(' ')]
@@ -1245,6 +1385,8 @@ body {
     if (w.phonetic) head.append(el('span', 'row-phon', w.phonetic));
     const side = el('div', 'row-side');
     if (w.derived) side.append(el('span', 'badge-dev', '派生'));
+    if (wrongSet.has(w.id)) side.append(el('span', 'badge-wrong', '错'));
+    if (starSet.has(w.id)) side.append(el('span', 'badge-star', '☆'));
     side.append(el('span', 'stage' + (rec.stage >= 4 ? ' mastered' : ''), stageLabel(rec.stage)));
     head.append(side);
     row.append(head);
@@ -1472,7 +1614,11 @@ body {
       saveProgress();
       saveJSON(META_KEY, meta);
       state.spell.pool = [];
-      buildQueue();
+      wrongSet = new Set();
+      starSet = new Set();
+      saveWrong();
+      saveStar();
+      buildQueue(state.quizMode);
       updateStats();
       renderList();
     });
@@ -1511,7 +1657,14 @@ body {
       }
     });
 
-    buildQueue();
+    try {
+      const last = loadJSON(LAST_KEY, '');
+      if (last) {
+        const i = BROWSE.findIndex((x) => x.id === last);
+        if (i >= 0) state.browsePos = i;
+      }
+    } catch (e) { /* ignore */ }
+    buildQueue('all');
     updateStats();
     renderList();
     const initial = (location.hash || '').replace('#', '');
