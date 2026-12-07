@@ -864,6 +864,58 @@ body {
     }
   }
 
+  /* ------------------------------------------------ 答对/答错音效 */
+  let audioCtx = null;
+  let feedbackSeq = 0;
+
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  // 答对：上行三音；答错：下行两音。播完再执行 done（用于接着读单词）
+  function playFeedback(ok, done) {
+    const seq = ++feedbackSeq;
+    const finish = () => {
+      if (seq === feedbackSeq && typeof done === 'function') done();
+    };
+    let ctx = null;
+    try {
+      ctx = getAudioCtx();
+    } catch (e) {
+      ctx = null;
+    }
+    if (!ctx) {
+      setTimeout(finish, 80);
+      return;
+    }
+    const notes = ok ? [880, 1174.66, 1567.98] : [311.13, 207.65];
+    const gap = ok ? 0.09 : 0.15;
+    const dur = ok ? 0.16 : 0.24;
+    const now = ctx.currentTime;
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = ok ? 'sine' : 'square';
+      osc.frequency.value = freq;
+      const t0 = now + i * gap;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(ok ? 0.16 : 0.1, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    });
+    const total = notes.length * gap + dur + 0.08;
+    setTimeout(finish, total * 1000);
+  }
+
   // 优先用有道词典的真人发音（各设备一致），失败再退回系统语音合成
   function speak(text) {
     if (!text) return;
@@ -1243,7 +1295,7 @@ body {
     touchMeta();
     markWrong(w, !ok);
     saveAnswer(i);
-    speak(w.word);
+    playFeedback(ok, () => speak(w.word));
     renderStudy();
     updateStats();
     if (state.view === 'list') renderList();
@@ -1259,6 +1311,7 @@ body {
     touchMeta();
     markWrong(w, true);
     saveAnswer(-1);
+    playFeedback(false, () => speak(w.word));
     renderStudy();
     updateStats();
   }
@@ -1273,6 +1326,7 @@ body {
   }
 
   function goPrev() {
+    feedbackSeq += 1;
     if (state.pos <= 0) return;
     state.pos -= 1;
     restoreAtPos();
@@ -1280,6 +1334,7 @@ body {
   }
 
   function goNext() {
+    feedbackSeq += 1;
     const s = state.study;
     if (s && !s.answered) {
       const w = state.queue[state.pos];
